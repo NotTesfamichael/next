@@ -1,0 +1,28 @@
+trigger:
+- main
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  BuildMessage: Hello from Azure Pipelines
+
+steps:
+- task: NodeTool@0
+  inputs:
+    versionSpec: '20.x'
+  displayName: Install Node.js
+
+- script: npm ci
+  displayName: Install dependencies
+
+- script: npm run build
+  displayName: Build Next.js app
+  env:
+    NEXT_PUBLIC_BUILD_MESSAGE: $(BuildMessage)
+
+- script: npm run start -- --hostname 0.0.0.0 --port 3000
+  displayName: Start server (optional smoke test)
+  env:
+    NEXT_PUBLIC_BUILD_MESSAGE: $(BuildMessage)
+  condition: and(succeeded(), eq(variables['RunServer'], 'true'))
