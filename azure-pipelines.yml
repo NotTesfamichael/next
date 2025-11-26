@@ -6,6 +6,11 @@ pool:
 
 variables:
   BuildMessage: Hello from Azure Pipelines
+  # URL of the API to fetch on the server (SSR). Example default:
+  ApiUrl: https://jsonplaceholder.typicode.com/todos/1
+  # Optional secret for Authorization header (Bearer <ApiKey>)
+  # Mark this variable as secret in Azure DevOps if used.
+  ApiKey: ''
 
 steps:
 - task: NodeTool@0
@@ -20,9 +25,15 @@ steps:
   displayName: Build Next.js app
   env:
     NEXT_PUBLIC_BUILD_MESSAGE: $(BuildMessage)
+    # Expose API variables at build time if your build performs server-side requests
+    # (safe; they are not embedded in the client unless prefixed NEXT_PUBLIC_)
+    API_URL: $(ApiUrl)
+    API_KEY: $(ApiKey)
 
 - script: npm run start -- --hostname 0.0.0.0 --port 3000
   displayName: Start server (optional smoke test)
   env:
     NEXT_PUBLIC_BUILD_MESSAGE: $(BuildMessage)
+    API_URL: $(ApiUrl)
+    API_KEY: $(ApiKey)
   condition: and(succeeded(), eq(variables['RunServer'], 'true'))
